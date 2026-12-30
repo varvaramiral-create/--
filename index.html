@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Подарок для Саши</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+            background: #05051e url('bg.png') no-repeat center center; background-size: cover;
+            font-family: 'Segoe UI', Tahoma, sans-serif; color: white;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #garland {
+            position: absolute; top: 0; left: 0; width: 100%; max-height: 100px;
+            object-fit: contain; z-index: 10; pointer-events: none;
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow { from { filter: brightness(0.9); } to { filter: brightness(1.25); } }
+        #tree {
+            position: absolute; bottom: 10px; width: 85%; max-width: 340px;
+            z-index: 1; pointer-events: none; opacity: 0.85;
+        }
+        #hud {
+            position: absolute; top: 95px; background: rgba(15, 15, 45, 0.88);
+            backdrop-filter: blur(6px); padding: 8px 18px; border-radius: 16px;
+            text-align: center; z-index: 15; border: 1px solid rgba(255, 215, 0, 0.45);
+            width: 92%; max-width: 380px;
+        }
+        #level-title { color: #ffd700; font-size: 13px; font-weight: bold; margin-bottom: 2px; text-transform: uppercase; }
+        #level-task { font-size: 16px; font-weight: bold; }
+        .gift { position: absolute; font-size: 46px; cursor: pointer; z-index: 8; }
+        .game-panel {
+            display: none; position: relative; margin-top: 175px; z-index: 12;
+            background: rgba(15, 15, 45, 0.92); backdrop-filter: blur(8px); padding: 14px;
+            border-radius: 20px; border: 2px solid rgba(255, 255, 255, 0.25);
+            width: 95%; max-width: 380px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+        }
+        #chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 320px;
+            height: 320px;
+            margin: 8px auto 0;
+            border: 3px solid #ffd700;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            position: relative;
+        }
+        .cell.light { background: #e8edf9; }
+        .cell.dark { background: #4b5d8a; }
+        .cell.selected { background: #ffd700 !important; }
+        .cell.valid::after {
+            content: ''; width: 12px; height: 12px; background: rgba(0, 220, 100, 0.85);
+            border-radius: 50%; position: absolute;
+        }
+        .piece-white { color: #ffffff; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+        .piece-black { color: #141424; text-shadow: 0 0 2px #fff; }
+        #evo-canvas {
+            background: rgba(5, 8, 28, 0.94); border: 2px solid #ffd700;
+            border-radius: 14px; display: block; margin: 8px auto 0; touch-action: none;
+        }
+        #overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 30, 0.9); z-index: 30; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center; padding: 20px;
+        }
+        .modal-box {
+            background: linear-gradient(135deg, #1e1e5a, #3a1c71); padding: 24px 20px;
+            border-radius: 22px; border: 2px solid #ffd700; max-width: 350px; width: 100%;
+        }
+        h1 { color: #ffd700; margin-top: 0; font-size: 22px; }
+        p { font-size: 16px; line-height: 1.45; }
+        button {
+            margin-top: 12px; padding: 12px 24px; font-size: 15px; font-weight: bold;
+            background: #ffd700; color: #1e1e5a; border: none; border-radius: 12px; cursor: pointer;
+        }
+        #final-reward { display: none; margin-top: 12px; }
+        .code-box {
+            background: rgba(0, 0, 0, 0.45); border: 1px dashed #ffd700; padding: 12px 10px;
+            border-radius: 10px; font-family: monospace; font-size: 16px; color: #00ffaa;
+            user-select: all; margin-bottom: 10px;
+        }
+        #copy-status { font-size: 13px; color: #ffd700; height: 18px; margin-top: 6px; }
+        .redeem-link { display: inline-block; margin-top: 12px; }
+        .redeem-link img {
+            width: 90px; height: 90px; object-fit: contain; border-radius: 16px;
+            border: 2px solid #ffd700; background: rgba(255,255,255,0.1); padding: 6px;
+        }
+    </style>
+</head>
+<body>
+    <img id="garland" src="garland.png" alt="Гирлянда">
+    <div id="hud">
+        <div id="level-title">Этап 1 из 3</div>
+        <div id="level-task">Поймай подарки: <span id="score">0</span> / 8</div>
+    </div>
+    <img id="tree" src="tree.png" alt="Ёлка">
+
+    <div id="panel-2" class="game-panel">
+        <div id="chess-hint" style="font-size: 14px; color: #ffd700;">Сруби чёрного короля</div>
+        <div id="chess-board"></div>
+    </div>
+
+    <div id="panel-3" class="game-panel">
+        <div id="evo-hint" style="font-size: 14px; color: #ffd700;">Управление: стрелки или мышь/палец</div>
+        <canvas id="evo-canvas" width="340" height="340"></canvas>
+    </div>
+
+    <div id="overlay">
+        <div class="modal-box">
+            <h1 id="modal-title">Этап пройден</h1>
+            <p id="modal-text">Текст</p>
+            <div id="final-reward">
+                <div class="code-box" id="gift-code">73WMD-6TX7Y-C4FPD-MXQ2R-7MK9Z</div>
+                <button onclick="copyGiftCode()">Скопировать код</button>
+                <div id="copy-status"></div>
+                <div style="font-size: 14px; margin-top: 10px;">Нажми на иконку ниже, чтобы активировать:</div>
+                <a class="redeem-link" href="https://minecraft.net" target="_blank">
+                    <img src="gift_icon.png" alt="Активировать подарок">
+                </a>
+            </div>
+            <button id="modal-btn" onclick="nextStep()">Дальше</button>
+        </div>
+    </div>
+
+    <script src="level1.js"></script>
+    <script src="level2.js"></script>
+    <script src="level3.js"></script>
+</body>
+</html>
